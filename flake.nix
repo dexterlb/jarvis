@@ -61,6 +61,7 @@
             pkgs.crush
           ];
         };
+        caCertFile = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
         toolPkg = name: pkgs.stdenvNoCC.mkDerivation {
           inherit name;
           src = ./scripts;
@@ -72,8 +73,9 @@
           installPhase = ''
             mkdir -p $out/bin
             install -m 755 ${name}-sandbox.sh $out/bin/jarvis
-            wrapProgram $out/bin/jarvis --prefix PATH : \
-              ${lib.makeBinPath (jarvisDeps ++ toolDeps."${name}")}
+            wrapProgram $out/bin/jarvis \
+              --prefix PATH : ${lib.makeBinPath (jarvisDeps ++ toolDeps."${name}")} \
+              --set-default CA_CERT_FILE "${caCertFile}"
           '';
         };
       in
